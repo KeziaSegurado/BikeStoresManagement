@@ -1,0 +1,383 @@
+﻿@model BikeStoresManagement.Models.ViewModels.HomeViewModel
+
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+}
+
+<div class="row">
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Staff</h5>
+                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#createStaffModal">
+                    Create New Staff
+                </button>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                @foreach (var staff in Model.Staffs)
+                {
+                    <div class="staff-item mb-3 p-2 border rounded">
+                        <strong>@staff.first_name @staff.last_name</strong><br />
+                        <small>Email: @staff.email</small><br />
+                        <small>Phone: @staff.phone</small><br />
+                        <small>Store: @staff.store.store_name</small>
+
+                        
+                        <div class="mt-2">
+                            <small class="font-weight-bold">Items Sold:</small>
+                            @if (Model.StaffSoldItems.ContainsKey(staff.staff_id) && Model.StaffSoldItems[staff.staff_id].Any())
+                            {
+                                <ul class="list-unstyled mb-0">
+                                    @foreach (var item in Model.StaffSoldItems[staff.staff_id].Take(3))
+                                    {
+                                        <li><small>• @item</small></li>
+                                    }
+                                    @if (Model.StaffSoldItems[staff.staff_id].Count > 3)
+                                    {
+                                        <li><small>• and @(Model.StaffSoldItems[staff.staff_id].Count - 3) more...</small></li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <small class="text-muted">No items sold yet</small>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+   
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Customers</h5>
+                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#createCustomerModal">
+                    Create New Customer
+                </button>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                @foreach (var customer in Model.Customers)
+                {
+                    <div class="customer-item mb-3 p-2 border rounded">
+                        <strong>@customer.first_name @customer.last_name</strong><br />
+                        <small>Email: @customer.email</small><br />
+                        <small>Phone: @customer.phone</small><br />
+                        <small>City: @customer.city</small>
+
+                       
+                        <div class="mt-2">
+                            <small class="font-weight-bold">Items Purchased:</small>
+                            @if (Model.CustomerPurchasedItems.ContainsKey(customer.customer_id) && Model.CustomerPurchasedItems[customer.customer_id].Any())
+                            {
+                                <ul class="list-unstyled mb-0">
+                                    @foreach (var item in Model.CustomerPurchasedItems[customer.customer_id].Take(3))
+                                    {
+                                        <li><small>• @item</small></li>
+                                    }
+                                    @if (Model.CustomerPurchasedItems[customer.customer_id].Count > 3)
+                                    {
+                                        <li><small>• and @(Model.CustomerPurchasedItems[customer.customer_id].Count - 3) more...</small></li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <small class="text-muted">No purchases yet</small>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Products</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <select class="form-control" id="brandFilter">
+                            <option value="">All Brands</option>
+                            @foreach (var brand in Model.Brands)
+                            {
+                                <option value="@brand.brand_id">@brand.brand_name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <select class="form-control" id="categoryFilter">
+                            <option value="">All Categories</option>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category.category_id">@category.category_name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div id="productList" style="max-height: 300px; overflow-y: auto;">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="product-item mb-3 p-2 border rounded"
+                             data-brand="@product.brand_id"
+                             data-category="@product.category_id">
+                            <div class="row">
+                                <div class="col-3">
+                                    @{
+                                        string imageFile = GetBrandImage(product.brand.brand_name, product.product_id);
+                                        string imagePath = Url.Content("~/Content/Images/Bikes/" + imageFile);
+                                    }
+                                    <img src="@imagePath"
+                                         alt="@product.product_name"
+                                         class="img-fluid"
+                                         style="max-height: 80px; object-fit: cover;"
+                                         onerror="this.style.display='none'">
+                                </div>
+                                <div class="col-9">
+                                    <strong>@product.product_name</strong><br />
+                                    <small>Brand: @product.brand.brand_name</small><br />
+                                    <small>Category: @product.category.category_name</small><br />
+                                    <small>Price: $@product.list_price</small><br />
+                                    <small>Year: @product.model_year</small>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @functions {
+                    public string GetBrandImage(string brandName, int productId)
+                    {
+                        var brandImages = new Dictionary<string, string[]>
+                                                                                                                                                {
+                        {"Haro", new[] {"Haro_Bikes1.jpeg", "Haro_mountain_bike.jpeg"}},
+                        {"Trek", new[] {"Trek_Xcaliber_bike.jpeg","Trek_Marlin_bike.jpeg"}},
+                        {"Electra", new[] { "Electra_Cruiser 1.jpeg", "Electra_Cruiser.jpeg"}},
+                        {"Heller", new[] { "Heler_bike2.jpeg", "Heller_bike1.jpeg"}},
+                        {"Pure Cycles", new[] { "Pure_Cycles1.jpeg", "Pure_Cycles2.jpeg"}},
+                        {"Ritchey", new[] { "Ritchey_bike2.jpeg", "Riychey_bike1.jpeg"}},
+                        {"Sun Bicycles", new[] { "Sun_bicycles_retro.jpeg", "Sun_Bicycles1.jpeg"}},
+                        {"Surly", new[] { "Surly_bike.jpeg", "Surly_preamble_bike.jpeg"}},
+                        {"Strider", new[] { "Strider_balance_bike1.jpeg", "Strider_sport_bike.jpeg"}}
+                        };
+
+                        if (brandImages.ContainsKey(brandName))
+                        {
+                            var images = brandImages[brandName];
+                            
+                            var imageIndex = productId % images.Length;
+                            return images[imageIndex];
+                        }
+
+                        
+                        return "Haro_Bikes1.jpeg";
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="createStaffModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("CreateStaff", "Home", FormMethod.Post, new { id = "createStaffForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Staff</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="first_name">First Name</label>
+                        <input type="text" id="first_name" name="first_name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="last_name">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input type="text" id="phone" name="phone" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="store_id">Store</label>
+                        <select id="store_id" name="store_id" class="form-control" required>
+                            <option value="">Select Store</option>
+                            @foreach (var store in Model.Stores)
+                            {
+                                <option value="@store.store_id">@store.store_name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Create</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="createCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("CreateCustomer", "Home", FormMethod.Post, new { id = "createCustomerForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Customer</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        @Html.Label("First Name")
+                        @Html.TextBox("first_name", null, new { @class = "form-control", required = "required" })
+                        @Html.ValidationMessage("first_name", new { @class = "text-danger" })
+                    </div>
+                    <div class="form-group">
+                        @Html.Label("Last Name")
+                        @Html.TextBox("last_name", null, new { @class = "form-control", required = "required" })
+                        @Html.ValidationMessage("last_name", new { @class = "text-danger" })
+                    </div>
+                    <div class="form-group">
+                        @Html.Label("Email")
+                        @Html.TextBox("email", null, new { @class = "form-control", type = "email", required = "required" })
+                        @Html.ValidationMessage("email", new { @class = "text-danger" })
+                    </div>
+                    <div class="form-group">
+                        @Html.Label("Phone")
+                        @Html.TextBox("phone", null, new { @class = "form-control" })
+                        @Html.ValidationMessage("phone", new { @class = "text-danger" })
+                    </div>
+                    <div class="form-group">
+                        @Html.Label("Street")
+                        @Html.TextBox("street", null, new { @class = "form-control" })
+                        @Html.ValidationMessage("street", new { @class = "text-danger" })
+                    </div>
+                    <div class="form-group">
+                        @Html.Label("City")
+                        @Html.TextBox("city", null, new { @class = "form-control" })
+                        @Html.ValidationMessage("city", new { @class = "text-danger" })
+                    </div>
+                    <div class="form-group">
+                        @Html.Label("State")
+                        @Html.TextBox("state", null, new { @class = "form-control" })
+                        @Html.ValidationMessage("state", new { @class = "text-danger" })
+                    </div>
+                    <div class="form-group">
+                        @Html.Label("Zip Code")
+                        @Html.TextBox("zip_code", null, new { @class = "form-control" })
+                        @Html.ValidationMessage("zip_code", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Create</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section scripts {
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<script type="text/javascript">
+    (function ($) {
+        if (typeof $ !== 'undefined') {
+            $(document).ready(function () {
+                try {
+                    
+                    const $productItems = $('.product-item');
+                    const $brandFilter = $('#brandFilter');
+                    const $categoryFilter = $('#categoryFilter');
+
+                    function filterProducts() {
+                        const selectedBrand = $brandFilter.val();
+                        const selectedCategory = $categoryFilter.val();
+
+                        $productItems.each(function () {
+                            try {
+                                const itemBrand = $(this).data('brand');
+                                const itemCategory = $(this).data('category');
+
+                                
+                                const matchesBrand = !selectedBrand || itemBrand === Number(selectedBrand);
+                                const matchesCategory = !selectedCategory || itemCategory === Number(selectedCategory);
+
+                                if (matchesBrand && matchesCategory) {
+                                    $(this).show();
+                                } else {
+                                    $(this).hide();
+                                }
+                            } catch (e) {
+                                console.log("Error in product filtering item check: " + e.message);
+                            }
+                        });
+                    }
+
+                    $brandFilter.on('change', filterProducts);
+                    $categoryFilter.on('change', filterProducts);
+
+
+                    try {
+                        
+                        $('#createStaffModal').on('show.bs.modal', function () {
+                            console.log('Staff modal opening');
+                            
+                            $(this).find('form')[0].reset();
+                        });
+
+                        $('#createCustomerModal').on('show.bs.modal', function () {
+                            console.log('Customer modal opening');
+                            
+                            $(this).find('form')[0].reset();
+                        });
+                    } catch (modalError) {
+                        console.log("Modal event handler error: " + modalError.message);
+                    }
+
+                    console.log("Home page scripts initialized successfully");
+
+                } catch (mainError) {
+                    console.log("Main initialization error: " + mainError.message);
+                    
+                }
+            });
+        } else {
+            console.error("jQuery not loaded properly");
+        }
+    })(jQuery);
+</script>
+}

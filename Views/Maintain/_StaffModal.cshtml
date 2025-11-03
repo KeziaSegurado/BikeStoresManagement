@@ -1,0 +1,82 @@
+﻿@model BikeStoresManagement.Models.staff
+
+<div class="modal-header">
+    <h5 class="modal-title">@(Model.staff_id > 0 ? "Edit Staff" : "Create Staff")</h5>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+
+@using (Html.BeginForm("SaveStaff", "Maintain", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.staff_id)
+
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.first_name)
+                    @Html.TextBoxFor(model => model.first_name, new { @class = "form-control", required = "required" })
+                    @Html.ValidationMessageFor(model => model.first_name)
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.last_name)
+                    @Html.TextBoxFor(model => model.last_name, new { @class = "form-control", required = "required" })
+                    @Html.ValidationMessageFor(model => model.last_name)
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.email)
+                    @Html.TextBoxFor(model => model.email, new { @class = "form-control", type = "email", required = "required" })
+                    @Html.ValidationMessageFor(model => model.email)
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.phone)
+                    @Html.TextBoxFor(model => model.phone, new { @class = "form-control", type = "tel" })
+                    @Html.ValidationMessageFor(model => model.phone)
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.store_id)
+                    @Html.DropDownListFor(model => model.store_id, new SelectList(ViewBag.Stores, "store_id", "store_name", Model.store_id), "Select Store", new { @class = "form-control", required = "required" })
+                    @Html.ValidationMessageFor(model => model.store_id)
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.manager_id)
+                    @Html.DropDownListFor(model => model.manager_id, new SelectList(ViewBag.Managers, "staff_id", "first_name", Model.manager_id), "No Manager", new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.manager_id)
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="form-check">
+                @{
+                    bool isActive = Model.active == 1;
+                }
+                <input type="checkbox" class="form-check-input" id="IsActive" name="IsActive" value="true" @(isActive ? "checked" : "") />
+                <input type="hidden" name="IsActive" value="false" />
+                <label class="form-check-label" for="IsActive">Active</label>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+}

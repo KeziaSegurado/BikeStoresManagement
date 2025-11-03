@@ -1,0 +1,429 @@
+﻿@model BikeStoresManagement.Models.ViewModels.MaintainViewModel
+
+<div class="container-fluid">
+    <h2>Maintain Records</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger
+alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4>Staff Management</h4>
+
+            <button type="button" class="btn btn-success btn-sm"
+                    data-toggle="modal"
+                    data-target="#staffModal"
+                    onclick="openStaffModal(this)">
+                <i class="fas fa-plus"></i> Add Staff
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped
+table-hover">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>ID</th>
+
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Store</th>
+                            <th>Manager</th>
+                            <th>Active</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Staffs)
+                        {
+                            <tr>
+                                <td>@item.staff_id</td>
+                                <td>@item.first_name @item.last_name</td>
+                                <td>@item.email</td>
+                                <td>@item.phone</td>
+                                <td>@item.store.store_name</td>
+                                <td>@(item.manager_id.HasValue ? item.staff1.first_name + " " + item.staff1.last_name : "N/A")</td>
+                                <td>@(item.active == 1 ? "Yes" : "No")</td>
+                                <td>
+                                    <a href="#" class="btn btn-primary btn-sm"
+                                       data-toggle="modal"
+                                       data-target="#staffModal"
+                                       data-staff-id="@item.staff_id"
+                                       data-first-name="@item.first_name"
+                                       data-last-name="@item.last_name"
+                                       data-email="@item.email"
+                                       data-phone="@item.phone"
+                                       data-store-id="@item.store_id"
+                                       data-manager-id="@item.manager_id"
+                                       data-active="@item.active"
+                                       onclick="openStaffModal(this)">Edit</a>
+
+                                    <button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#deleteModal" onclick="setDeleteItem('staff', @item.staff_id, '@(item.first_name + " " + item.last_name)')">
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4>Customer Management</h4>
+
+            <button type="button" class="btn btn-success btn-sm"
+                    data-toggle="modal"
+                    data-target="#customerModal"
+                    onclick="openCustomerModal(this)">
+                <i class="fas fa-plus"></i> Add Customer
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>City</th>
+                            <th>State</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Customers)
+                        {
+                            <tr>
+                                <td>@item.customer_id</td>
+                                <td>@item.first_name @item.last_name</td>
+                                <td>@item.email</td>
+                                <td>@item.phone</td>
+                                <td>@item.city</td>
+                                <td>@item.state</td>
+                                <td>
+                                    <a href="#" class="btn btn-primary btn-sm"
+                                       data-toggle="modal"
+                                       data-target="#customerModal"
+                                       data-customer-id="@item.customer_id"
+                                       data-first-name="@item.first_name"
+                                       data-last-name="@item.last_name"
+                                       data-email="@item.email"
+                                       data-phone="@item.phone"
+                                       data-street="@item.street"
+                                       data-city="@item.city"
+                                       data-state="@item.state"
+                                       data-zip-code="@item.zip_code"
+                                       onclick="openCustomerModal(this)">Edit</a>
+
+                                    <button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#deleteModal" onclick="setDeleteItem('customer', @item.customer_id, '@(item.first_name + " " + item.last_name)')">
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4>Product Management</h4>
+
+            <button type="button" class="btn btn-success btn-sm"
+                    data-toggle="modal"
+                    data-target="#productModal"
+                    onclick="openProductModal(this)">
+                <i class="fas fa-plus"></i> Add Product
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Brand</th>
+                            <th>Category</th>
+                            <th>Model Year</th>
+                            <th>List Price</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Products)
+                        {
+                            <tr>
+                                <td>@item.product_id</td>
+                                <td>@item.product_name</td>
+                                <td>@item.brand.brand_name</td>
+                                <td>@item.category.category_name</td>
+                                <td>@item.model_year</td>
+                                <td>@item.list_price.ToString("C")</td>
+                                <td>
+                                    <a href="#" class="btn btn-primary btn-sm"
+                                       data-toggle="modal"
+                                       data-target="#productModal"
+                                       data-product-id="@item.product_id"
+                                       data-product-name="@item.product_name"
+                                       data-brand-id="@item.brand_id"
+                                       data-category-id="@item.category_id"
+                                       data-model-year="@item.model_year"
+                                       data-list-price="@item.list_price"
+                                       onclick="openProductModal(this)">Edit</a>
+
+                                    <button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#deleteModal" onclick="setDeleteItem('product', @item.product_id, '@item.product_name')">
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="staffModal" tabindex="-1" role="dialog" aria-labelledby="staffModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                @Html.Partial("_StaffModal", new BikeStoresManagement.Models.staff() { active = 1 })
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="productModal" tabindex="-1" role="dialog" aria-labelledby="productModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                @Html.Partial("_ProductModal", new BikeStoresManagement.Models.product())
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="customerModal" tabindex="-1" role="dialog" aria-labelledby="customerModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                @Html.Partial("_CustomerModal", new BikeStoresManagement.Models.customer())
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">Confirm Deletion</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete **<span id="deleteItemName"></span>**? This action cannot be undone.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    @using (Html.BeginForm("Delete", "Maintain", FormMethod.Post, new { id = "deleteForm" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="type" id="deleteType" />
+                        <input type="hidden" name="id" id="deleteId" />
+                        <button type="submit" class="btn
+btn-danger">
+                            Delete
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <script type="text/javascript">
+
+        
+        function setDeleteItem(type, id, name) {
+            $('#deleteItemName').text(name);
+            $('#deleteType').val(type);
+            $('#deleteId').val(id);
+
+
+            var actionUrl = '';
+            switch (type) {
+                case 'staff':
+                    actionUrl = '@Url.Action("DeleteStaff", "Maintain")';
+                    break;
+                case 'customer':
+                    actionUrl = '@Url.Action("DeleteCustomer", "Maintain")';
+                    break;
+                case 'product':
+                    actionUrl = '@Url.Action("DeleteProduct", "Maintain")';
+                    break;
+            }
+            $('#deleteForm').attr('action', actionUrl);
+        }
+
+     
+        function openCustomerModal(button) {
+            var modal = $('#customerModal');
+            var customerId = $(button).data('customer-id');
+            var isEdit = customerId > 0;
+
+            if (isEdit) {
+                
+                modal.find('.modal-title').text('Edit Customer');
+
+                modal.find('#customer_id').val(customerId);
+                modal.find('#first_name').val($(button).data('first-name'));
+                modal.find('#last_name').val($(button).data('last-name'));
+                modal.find('#email').val($(button).data('email'));
+                modal.find('#phone').val($(button).data('phone'));
+                modal.find('#street').val($(button).data('street'));
+                modal.find('#city').val($(button).data('city'));
+                modal.find('#state').val($(button).data('state'));
+                modal.find('#zip_code').val($(button).data('zip-code'));
+
+            } else {
+                
+                modal.find('.modal-title').text('Create Customer');
+
+                modal.find('input[name="customer_id"]').val(0); 
+                modal.find('#first_name').val('');
+                modal.find('#last_name').val('');
+                modal.find('#email').val('');
+                modal.find('#phone').val('');
+                modal.find('#street').val('');
+                modal.find('#city').val('');
+                modal.find('#state').val('');
+                modal.find('#zip_code').val('');
+
+                modal.find('.form-group').removeClass('has-error');
+                modal.find('.text-danger').text('');
+            }
+        }
+
+
+        function openStaffModal(button) {
+            var modal = $('#staffModal');
+            var staffId = $(button).data('staff-id');
+            var isEdit = staffId > 0;
+
+            if (isEdit) {
+                
+                modal.find('.modal-title').text('Edit Staff');
+
+                modal.find('#staff_id').val(staffId);
+
+             
+                modal.find('#first_name').val($(button).data('first-name'));
+                modal.find('#last_name').val($(button).data('last-name'));
+                modal.find('#email').val($(button).data('email'));
+                modal.find('#phone').val($(button).data('phone'));
+
+                modal.find('#store_id').val($(button).data('store-id'));
+                
+                modal.find('#manager_id').val(($(button).data('manager-id') || '').toString());
+
+               
+                var isActive = $(button).data('active') == 1;
+                modal.find('#IsActive').prop('checked', isActive);
+
+
+            } else {
+              
+                modal.find('.modal-title').text('Create Staff');
+
+                
+                modal.find('input[name="staff_id"]').val(0);
+                modal.find('#first_name').val('');
+                modal.find('#last_name').val('');
+                modal.find('#email').val('');
+                modal.find('#phone').val('');
+
+                
+                modal.find('#store_id').val('');
+                modal.find('#manager_id').val('');
+
+                modal.find('#IsActive').prop('checked', true);
+
+              
+                modal.find('.form-group').removeClass('has-error');
+                modal.find('.text-danger').text('');
+            }
+        }
+
+  
+        function openProductModal(button) {
+            var modal = $('#productModal');
+            var productId = $(button).data('product-id');
+            var isEdit = productId > 0;
+
+            if (isEdit) {
+                
+                modal.find('.modal-title').text('Edit Product');
+
+            
+                modal.find('#product_id').val(productId);
+
+               
+                modal.find('#product_name').val($(button).data('product-name'));
+                modal.find('#model_year').val($(button).data('model-year'));
+                modal.find('#list_price').val($(button).data('list-price'));
+
+                
+                modal.find('#brand_id').val($(button).data('brand-id'));
+                modal.find('#category_id').val($(button).data('category-id'));
+
+            } else {
+                
+                modal.find('.modal-title').text('Create Product');
+
+                
+                modal.find('input[name="product_id"]').val(0);
+                modal.find('#product_name').val('');
+                modal.find('#model_year').val('');
+                modal.find('#list_price').val('');
+
+                
+                modal.find('#brand_id').val('');
+                modal.find('#category_id').val('');
+
+               
+                modal.find('.form-group').removeClass('has-error');
+                modal.find('.text-danger').text('');
+            }
+        }
+
+    </script>
+}

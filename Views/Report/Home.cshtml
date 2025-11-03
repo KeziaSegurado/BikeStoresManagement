@@ -1,0 +1,269 @@
+﻿@model BikeStoresManagement.Models.ViewModels.ReportHomeViewModel
+@{
+    ViewBag.Title = "Popular Products Report";
+}
+
+<div class="container-fluid">
+    <h2>Popular Products Report</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4>Generate Popular Products Report</h4>
+                </div>
+                <div class="card-body">
+                    @using (Html.BeginForm("GenerateReport", "Report", FormMethod.Post, new { id = "reportForm" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="reportType" value="popular" />
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-primary" name="action" value="generate">
+                                    <i class="fas fa-chart-bar"></i> Generate Report
+                                </button>
+                            </div>
+                        </div>
+
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="fileName">File Name</label>
+                                <input type="text" id="fileName" name="fileName" class="form-control" placeholder="Enter file name" value="@Model.FileName">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="fileType">File Type</label>
+                                <select id="fileType" name="fileType" class="form-control">
+                                    <option value="json" @(Model.FileType == "json" ? "selected" : "")>JSON</option>
+                                    <option value="pdf" @(Model.FileType == "pdf" ? "selected" : "")>PDF</option>
+                                    <option value="excel" @(Model.FileType == "excel" ? "selected" : "")>Excel</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label>&nbsp;</label>
+                                <div>
+                                    <button type="submit" class="btn btn-success" name="action" value="save">
+                                        <i class="fas fa-save"></i> Save Report
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                       
+                        <div class="form-group">
+                            <label for="description">Report Description</label>
+                            <textarea id="description" name="description" class="form-control" rows="4"
+                                      placeholder="Add a detailed description for this report... (You can resize this box by dragging the bottom-right corner)"
+                                      style="resize: both; min-height: 120px; width: 100%;">@Model.Description</textarea>
+                        </div>
+                    }
+
+                    
+                    <div id="reportContent" class="mt-4">
+                        @if (Model.PopularProducts != null && Model.PopularProducts.Any())
+                        {
+                            <div class="report-section">
+                                <h5><i class="fas fa-fire"></i> Top 10 Popular Products</h5>
+                                <p class="text-muted">Showing products with highest sales volume to help identify inventory needs.</p>
+
+                                
+                                <div class="chart-container mb-4" style="height: 400px;">
+                                    <canvas id="popularProductsChart"></canvas>
+                                </div>
+
+                                
+                                <div class="table-responsive mt-4">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="thead-dark">
+                                            <tr>
+                                                <th>Rank</th>
+                                                <th>Product</th>
+                                                <th>Brand</th>
+                                                <th>Category</th>
+                                                <th>Units Sold</th>
+                                                <th>Total Revenue</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (int i = 0; i < Model.PopularProducts.Count; i++)
+                                            {
+                                                var product = Model.PopularProducts[i];
+                                                <tr>
+                                                    <td>@(i + 1)</td>
+                                                    <td>@product.ProductName</td>
+                                                    <td>@product.Brand</td>
+                                                    <td>@product.Category</td>
+                                                    <td>@product.SalesCount</td>
+                                                    <td>@product.TotalRevenue.ToString("C")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                
+                                <div class="row mt-4">
+                                    <div class="col-md-4">
+                                        <div class="card text-white bg-primary">
+                                            <div class="card-body text-center">
+                                                <h5>Total Products</h5>
+                                                <h3>@Model.PopularProducts.Count</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card text-white bg-success">
+                                            <div class="card-body text-center">
+                                                <h5>Total Units Sold</h5>
+                                                <h3>@Model.PopularProducts.Sum(p => p.SalesCount).ToString("N0")</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card text-white bg-info">
+                                            <div class="card-body text-center">
+                                                <h5>Total Revenue</h5>
+                                                <h3>@Model.PopularProducts.Sum(p => p.TotalRevenue).ToString("C")</h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info">
+                                <h5>No report data available</h5>
+                                <p>Click "Generate Report" to create a popular products report.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-archive"></i> Document Archive</h4>
+                </div>
+                <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                    @if (Model.SavedReports != null && Model.SavedReports.Any())
+                    {
+                        foreach (var report in Model.SavedReports.OrderByDescending(r => r.GeneratedDate))
+                        {
+                            <div class="alert alert-info mb-3">
+                                <strong>@report.FileName</strong> (@report.FileType.ToUpper())<br>
+                                <small>Generated: @report.GeneratedDate.ToString("MM/dd/yyyy HH:mm")</small><br>
+                                <small>Type: Popular Products</small>
+                                @if (!string.IsNullOrEmpty(report.Description))
+                                {
+                                    <div class="mt-2 p-2 bg-light rounded">
+                                        <strong>Description:</strong><br>
+                                        @Html.Raw(report.Description.Replace("\n", "<br>"))
+                                    </div>
+                                }
+                                <div class="mt-2">
+                                    @using (Html.BeginForm("DownloadReport", "Report", FormMethod.Get, new { @class = "d-inline" }))
+                                    {
+                                        <input type="hidden" name="reportId" value="@report.ReportId" />
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-download"></i> Download
+                                        </button>
+                                    }
+                                    @using (Html.BeginForm("DeleteReport", "Report", FormMethod.Post, new { @class = "d-inline" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="reportId" value="@report.ReportId" />
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this report?')">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No saved reports yet.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            @if (Model.PopularProducts != null && Model.PopularProducts.Any())
+            {
+                <text>
+                const ctx = document.getElementById('popularProductsChart');
+                if (ctx) {
+                    const products = [
+                        @foreach (var product in Model.PopularProducts)
+                        {
+                            var shortName = product.ProductName.Length > 20 ? product.ProductName.Substring(0, 20) + "..." : product.ProductName;
+                            @Html.Raw($"'{shortName.Replace("'", "\\'")}',")
+                        }
+                    ];
+                    const salesData = [
+                        @foreach (var product in Model.PopularProducts)
+                        {
+                            @Html.Raw($"{product.SalesCount},")
+                        }
+                    ];
+
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: products,
+                            datasets: [{
+                                label: 'Units Sold',
+                                data: salesData,
+                                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                                borderColor: 'rgba(54, 162, 235, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: { beginAtZero: true, title: { display: true, text: 'Units Sold' } },
+                                x: {
+                                    title: { display: true, text: 'Products' },
+                                    ticks: { maxRotation: 45, minRotation: 45 }
+                                }
+                            }
+                        }
+                    });
+                }
+                </text>
+            }
+        });
+    </script>
+}
